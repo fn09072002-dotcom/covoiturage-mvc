@@ -1,33 +1,47 @@
 <?php
 
-require_once __DIR__ . '/../config/database.php';
+// Stockage en memoire via $_SESSION, comme dans rdv-medical-mvc et fastfood-mvc.
+// $_SESSION['conducteurs'] = tableau numerique d'associatifs [id, nom, prenom, mail, mot_de_passe]
+
+function initConducteurs() {
+    if (!isset($_SESSION['conducteurs'])) {
+        $_SESSION['conducteurs'] = [];
+    }
+}
 
 function trouverConducteurParMail($mail) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare("SELECT * FROM conducteurs WHERE mail = :mail");
-    $stmt->execute(['mail' => $mail]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    initConducteurs();
+    foreach ($_SESSION['conducteurs'] as $c) {
+        if ($c['mail'] === $mail) {
+            return $c;
+        }
+    }
+    return null;
 }
 
 function trouverConducteurParId($id) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare("SELECT * FROM conducteurs WHERE id = :id");
-    $stmt->execute(['id' => $id]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    initConducteurs();
+    foreach ($_SESSION['conducteurs'] as $c) {
+        if ((int) $c['id'] === (int) $id) {
+            return $c;
+        }
+    }
+    return null;
 }
 
 function creerConducteur($nom, $prenom, $mail, $motDePasse) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare(
-        "INSERT INTO conducteurs (nom, prenom, mail, mot_de_passe) VALUES (:nom, :prenom, :mail, :mdp)"
-    );
-    $stmt->execute([
-        'nom' => $nom,
-        'prenom' => $prenom,
-        'mail' => $mail,
-        'mdp' => password_hash($motDePasse, PASSWORD_DEFAULT),
-    ]);
-    return (int) $pdo->lastInsertId();
+    initConducteurs();
+    $id = count($_SESSION['conducteurs']) + 1;
+
+    $_SESSION['conducteurs'][] = [
+        'id'           => $id,
+        'nom'          => $nom,
+        'prenom'       => $prenom,
+        'mail'         => $mail,
+        'mot_de_passe' => password_hash($motDePasse, PASSWORD_DEFAULT),
+    ];
+
+    return $id;
 }
 
 function verifierMotDePasse($mail, $motDePasse) {

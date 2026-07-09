@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../model/conducteur_model.php';
+require_once __DIR__ . '/../model/voiture_model.php';
 require_once __DIR__ . '/../utils/vue.php';
 
 function connexion() {
@@ -38,6 +39,10 @@ function inscription() {
 
     $conducteurId = creerConducteur($nom, $prenom, $mail, $motDePasse);
     $_SESSION['conducteur_id'] = $conducteurId;
+
+    // Voiture par defaut pour pouvoir tester tout de suite "Publier un trajet"
+    // (a remplacer par un vrai formulaire "Ajouter une voiture" plus tard)
+    creerVoiture($conducteurId, 'DK-0000-AA', 'Voiture par defaut', 4);
 
     header('Location: index.php?route=trajet.mesTrajets');
     exit();
