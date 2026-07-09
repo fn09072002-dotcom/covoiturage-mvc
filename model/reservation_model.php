@@ -1,41 +1,59 @@
 <?php
 
-require_once __DIR__ . '/../config/database.php';
+// $_SESSION['reservations'] = tableau numerique d'associatifs
+// [id, trajet_id, nom, prenom, telephone, adresse, date, status, reserve_places, prix]
+
+function initReservations() {
+    if (!isset($_SESSION['reservations'])) {
+        $_SESSION['reservations'] = [];
+    }
+}
 
 function creerReservation($trajetId, $nom, $prenom, $telephone, $adresse, $reservePlaces, $prix) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare(
-        "INSERT INTO reservations (trajet_id, nom, prenom, telephone, adresse, status, reserve_places, prix)
-         VALUES (:trajet_id, :nom, :prenom, :telephone, :adresse, 'en_attente', :reserve_places, :prix)"
-    );
-    $stmt->execute([
+    initReservations();
+    $id = count($_SESSION['reservations']) + 1;
+
+    $_SESSION['reservations'][] = [
+        'id'             => $id,
         'trajet_id'      => $trajetId,
         'nom'            => $nom,
         'prenom'         => $prenom,
         'telephone'      => $telephone,
         'adresse'        => $adresse,
-        'reserve_places' => $reservePlaces,
-        'prix'           => $prix,
-    ]);
-    return (int) $pdo->lastInsertId();
+        'date'           => date('Y-m-d H:i:s'),
+        'status'         => 'en_attente',
+        'reserve_places' => (int) $reservePlaces,
+        'prix'           => (float) $prix,
+    ];
+
+    return $id;
 }
 
 function trouverReservationParId($id) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare("SELECT * FROM reservations WHERE id = :id");
-    $stmt->execute(['id' => $id]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    initReservations();
+    foreach ($_SESSION['reservations'] as $r) {
+        if ((int) $r['id'] === (int) $id) {
+            return $r;
+        }
+    }
+    return null;
 }
 
 function changerStatutReservation($id, $status) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare("UPDATE reservations SET status = :status WHERE id = :id");
-    return $stmt->execute(['status' => $status, 'id' => $id]);
+    initReservations();
+    foreach ($_SESSION['reservations'] as &$r) {
+        if ((int) $r['id'] === (int) $id) {
+            $r['status'] = $status;
+            return true;
+        }
+    }
+    unset($r);
+    return false;
 }
 
 function listerReservationsParTrajet($trajetId) {
-    $pdo = getPDO();
-    $stmt = $pdo->prepare("SELECT * FROM reservations WHERE trajet_id = :trajet_id AND status = 'confirmee'");
-    $stmt->execute(['trajet_id' => $trajetId]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    initReservations();
+    return array_values(array_filter($_SESSION['reservations'], function ($r) use ($trajetId) {
+        return (int) $r['trajet_id'] === (int) $trajetId && $r['status'] === 'confirmee';
+    }));
 }

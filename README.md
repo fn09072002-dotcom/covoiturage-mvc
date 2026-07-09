@@ -4,12 +4,16 @@ Plateforme de covoiturage - projet UML/MVC, ODC Sonatel Academy, Promotion 8.
 
 ## Architecture
 
+Stockage actuel : **$_SESSION** (comme `rdv-medical-mvc` et `fastfood-mvc`), pas de base de
+donnees pour l'instant. `config/schema.sql` est garde comme reference pour une migration
+future vers MySQL/PDO si besoin (il suffira de reecrire les fonctions des fichiers `model/`,
+les signatures ne changent pas).
+
 ```
 covoiturage-mvc/
 ├── index.php                Front Controller
 ├── config/
-│   ├── database.php         Connexion PDO
-│   └── schema.sql            Tables (conducteurs, voitures, trajets, reservations)
+│   └── schema.sql            Reference pour une future migration vers MySQL
 ├── controller/
 │   ├── auth_controller.php          Connexion / inscription / deconnexion
 │   ├── trajet_controller.php        Publier, suivi, demarrer, terminer, rechercher
@@ -48,6 +52,10 @@ covoiturage-mvc/
 
 ## Installation
 
-1. Importer `config/schema.sql` dans MySQL.
-2. Ajuster les identifiants dans `config/database.php`.
-3. `php -S localhost:8000`
+Aucune base de donnees a configurer : les donnees vivent dans `$_SESSION` le temps de la
+session PHP (elles sont perdues a la fermeture du navigateur ou apres `auth.deconnexion`).
+
+```bash
+php -S localhost:8000
+```
+Puis ouvrir `http://localhost:8000/index.php?route=auth.login`.
